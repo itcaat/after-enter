@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { computed, createApp, defineComponent, h, nextTick, ref, watch } from "vue";
-import { detectBrowserLocale, type Locale } from "./i18n";
+import { detectBrowserLocale, getDefaultLocale, subscribeToLocale, type Locale } from "./i18n";
 import englishData from "./simulator-data/en.json";
 import russianData from "./simulator-data/ru.json";
 
@@ -65,10 +65,10 @@ const uiCopy: Record<Locale, Record<string, string>> = {
   },
 };
 
-const VueSimulator = defineComponent({
-  name: "VueNetworkSimulator",
-  setup() {
-    const locale = detectBrowserLocale();
+function createVueSimulator(locale: Locale) {
+  return defineComponent({
+    name: "VueNetworkSimulator",
+    setup() {
     const text = uiCopy[locale];
     const stages = locale === "ru" ? russianStages : englishStages;
     const substepPurpose = locale === "ru" ? russianSubstepPurpose : englishSubstepPurpose;
@@ -250,18 +250,20 @@ const VueSimulator = defineComponent({
         ]),
       ]),
     ]);
-  },
-});
+    },
+  });
+}
 
 export function NetworkSimulator() {
   const mountRef = useRef<HTMLDivElement>(null);
+  const locale = useSyncExternalStore(subscribeToLocale, detectBrowserLocale, getDefaultLocale);
 
   useEffect(() => {
     if (!mountRef.current) return;
-    const app = createApp(VueSimulator);
+    const app = createApp(createVueSimulator(locale));
     app.mount(mountRef.current);
     return () => app.unmount();
-  }, []);
+  }, [locale]);
 
   return <div ref={mountRef} className="vue-mount" />;
 }

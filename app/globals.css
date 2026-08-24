@@ -21,7 +21,7 @@ body {
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
-button, input { font: inherit; }
+button, input, select { font: inherit; }
 button { color: inherit; }
 a { color: inherit; }
 
@@ -32,9 +32,13 @@ a { color: inherit; }
   padding: 0 42px 28px;
 }
 
-.site-header { display: flex; align-items: center; min-height: 76px; border-bottom: 1px solid var(--line); }
+.site-header { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 76px; border-bottom: 1px solid var(--line); }
 .brand { color: var(--paper); font-size: clamp(18px, 2.2vw, 30px); line-height: 1; letter-spacing: -.035em; font-weight: 500; text-decoration: none; }
 .brand em { color: var(--acid); font-style: normal; }
+.language-control { display: flex; align-items: center; gap: 9px; flex: 0 0 auto; color: var(--muted); font: 500 9px/1 var(--font-plex-mono), monospace; letter-spacing: .08em; text-transform: uppercase; }
+.language-select { min-width: 70px; min-height: 38px; padding: 0 10px; border: 1px solid var(--line); border-radius: 0; background: var(--panel-soft); color: var(--paper); color-scheme: dark; font: 600 11px/1 var(--font-plex-mono), monospace; letter-spacing: .08em; cursor: pointer; transition: border-color .2s ease, transform .2s ease; }
+.language-select:hover { border-color: var(--muted); transform: translateY(-1px); }
+.language-select:focus-visible { outline: 2px solid var(--acid); outline-offset: 3px; }
 
 .vue-mount { min-height: 650px; }
 .simulator { display: block; min-height: 650px; background: var(--panel); color: var(--paper); overflow: hidden; }
@@ -120,8 +124,10 @@ a { color: inherit; }
 
 @media (max-width: 760px) {
   .page-shell { padding-inline: 18px; }
-  .site-header { min-height: 64px; }
-  .brand { font-size: clamp(17px, 5vw, 24px); }
+  .site-header { min-height: 64px; gap: 12px; }
+  .brand { padding-block: 14px; font-size: clamp(15px, 4.2vw, 22px); line-height: 1.08; }
+  .language-control > span { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  .language-select { min-width: 62px; min-height: 36px; padding-inline: 8px; }
   .simulation-stage { min-height: 650px; }
   .stage-navigation { flex-wrap: wrap; gap: 8px; }
   .stage-navigation .estimate { flex-basis: 100%; }

@@ -31,9 +31,10 @@ test("server-renders the After Enter product shell", async () => {
 });
 
 test("keeps the bilingual React and Vue simulator wired", async () => {
-  const [page, shell, simulator, packageJson, russianJson, englishJson] = await Promise.all([
+  const [page, shell, i18n, simulator, packageJson, russianJson, englishJson] = await Promise.all([
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/localized-shell.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/i18n.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/network-simulator.tsx", import.meta.url), "utf8"),
     readFile(new URL("../package.json", import.meta.url), "utf8"),
     readFile(new URL("../app/simulator-data/ru.json", import.meta.url), "utf8"),
@@ -45,7 +46,13 @@ test("keeps the bilingual React and Vue simulator wired", async () => {
   assert.match(page, /What happens after you press Enter in the browser\?/);
   assert.match(shell, /<NetworkSimulator \/>/);
   assert.match(shell, /detectBrowserLocale/);
-  assert.match(simulator, /createApp\(VueSimulator\)/);
+  assert.match(shell, /className="language-select"/);
+  assert.match(shell, /setLocale\(event\.target\.value as Locale\)/);
+  assert.match(i18n, /localStorage\.setItem\(localeStorageKey, locale\)/);
+  assert.match(i18n, /selectedLocale = locale/);
+  assert.match(i18n, /window\.dispatchEvent\(new Event\(localeChangeEvent\)\)/);
+  assert.match(simulator, /createApp\(createVueSimulator\(locale\)\)/);
+  assert.match(simulator, /useSyncExternalStore\(subscribeToLocale/);
   assert.match(simulator, /import englishData from "\.\/simulator-data\/en\.json"/);
   assert.match(simulator, /import russianData from "\.\/simulator-data\/ru\.json"/);
   assert.doesNotMatch(simulator, /QUIC \/ HTTP\/3|BGP и Anycast|Edge infrastructure|USB или Bluetooth/);
@@ -79,5 +86,8 @@ test("keeps the bilingual React and Vue simulator wired", async () => {
   assert.match(englishJson, /Edge infrastructure/);
   assert.match(englishJson, /Accessibility tree/);
 
-  assert.deepEqual(await readdir(new URL("../app/_sites-preview", import.meta.url)), []);
+  await assert.rejects(
+    readdir(new URL("../app/_sites-preview", import.meta.url)),
+    (error) => error?.code === "ENOENT",
+  );
 });
